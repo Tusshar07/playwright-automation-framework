@@ -1,0 +1,113 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: Upload a file using custom uploadFile utility
+- Location: /Users/tusharp/Documents/PlaywrightFramework_Project/tests/fileUpload.test.js:13:1
+
+# Error details
+
+```
+Error: locator.setInputFiles: Error: strict mode violation: locator('input[type="file"]') resolved to 2 elements:
+    1) <input type="file" name="file" id="file-upload"/> aka locator('#file-upload')
+    2) <input type="file" multiple="multiple" class="dz-hidden-input"/> aka locator('input[type="file"]').nth(1)
+
+Call log:
+  - waiting for locator('input[type="file"]')
+
+    at uploadFile (/Users/tusharp/Documents/PlaywrightFramework_Project/utils/commonActions.js:54:3)
+    at FileUploadPage.uploadTestFile (/Users/tusharp/Documents/PlaywrightFramework_Project/pages/FileUploadPage.js:18:5)
+    at /Users/tusharp/Documents/PlaywrightFramework_Project/tests/fileUpload.test.js:17:3
+```
+
+# Page snapshot
+
+```yaml
+- link "Fork me on GitHub":
+  - img "Fork me on GitHub"
+- heading "File Uploader" [level=3]
+- paragraph: Choose a file on your system and then click upload. Or, drag and drop a file into the area below.
+- textbox
+- button "Upload"
+- separator
+- text: Powered by
+- link "Elemental Selenium"
+```
+
+# Test source
+
+```ts
+   1 | async function doClick(element) {
+   2 |   await element.scrollIntoViewIfNeeded()
+   3 |   await element.waitFor({ state: 'attached' })
+   4 |   await element.click()
+   5 | }
+   6 |
+   7 | async function fillInput(element, text) {
+   8 |   await element.scrollIntoViewIfNeeded()
+   9 |   await element.waitFor({ state: 'visible' })
+  10 |   await element.fill(text);
+  11 | }
+  12 |
+  13 | async function selectDropdownByValue(element, value) {
+  14 |   await element.selectOption({ value: String(value) }) // Convert to string
+  15 | }
+  16 |
+  17 | async function selectDropdownByLabel(element, label) {
+  18 |   await element.selectOption({ label: String(label) }) // Convert to string
+  19 | }
+  20 |
+  21 | async function checkCheckbox(element) {
+  22 |   if (!(await element.isChecked())) {
+  23 |     await element.check()
+  24 |   }
+  25 | }
+  26 |
+  27 | async function uncheckCheckbox(element) {
+  28 |   if (await element.isChecked()) {
+  29 |     await element.uncheck()
+  30 |   }
+  31 | }
+  32 |
+  33 | // async function selectRadioByValue(element, value) {
+  34 | //   await element.locator(`input[value="${value}"]`).check();
+  35 | // }
+  36 |
+  37 | async function selectRadioByValue(page, groupName, value) {
+  38 |   const radioOption = page.locator(`input[type="radio"][name="${groupName}"][value="${value}"]`)
+  39 |   await radioOption.scrollIntoViewIfNeeded()
+  40 |   await radioOption.waitFor({ state: 'visible' })
+  41 |   await radioOption.check()
+  42 | }
+  43 |
+  44 |
+  45 | async function isVisible(element) {
+  46 |   return await element.isVisible()
+  47 | }
+  48 |
+  49 | async function isEnabled(element) {
+  50 |   return await element.isEnabled()
+  51 | }
+  52 |
+  53 | async function uploadFile(element, filePath) {
+> 54 |   await element.setInputFiles(filePath)
+     |   ^ Error: locator.setInputFiles: Error: strict mode violation: locator('input[type="file"]') resolved to 2 elements:
+  55 | }
+  56 |
+  57 | async function sortTable(columnLocator, ascending = true) {
+  58 |   await columnLocator.click()
+  59 |   if (!ascending) {
+  60 |     await columnLocator.click() // click again for descending
+  61 |   }
+  62 | }
+  63 |
+  64 | module.exports = {
+  65 |   doClick, fillInput, selectDropdownByValue, selectDropdownByLabel, selectRadioByValue,
+  66 |   checkCheckbox, uncheckCheckbox, isVisible, isEnabled, uploadFile
+  67 | };
+  68 |
+```

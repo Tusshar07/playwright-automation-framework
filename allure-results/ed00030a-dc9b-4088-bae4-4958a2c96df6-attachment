@@ -1,0 +1,54 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: Login using Excel data
+- Location: /Users/tusharp/Documents/PlaywrightFramework_Project/tests/login.test.js:6:1
+
+# Error details
+
+```
+Error: locator.click: Test ended.
+Call log:
+  - waiting for locator('button[type="submit"]')
+
+    at LoginPage.login (/Users/tusharp/Documents/PlaywrightFramework_Project/pages/LoginPage.js:18:32)
+    at /Users/tusharp/Documents/PlaywrightFramework_Project/tests/login.test.js:11:5
+```
+
+# Test source
+
+```ts
+   1 |
+   2 | class LoginPage {
+   3 |     constructor(page) {
+   4 |         this.page = page;
+   5 |         this.usernameInput = page.locator('#username');
+   6 |         this.passwordInput = page.locator('#password');
+   7 |         this.loginButton = page.locator('button[type="submit"]');
+   8 |         this.successMsg = page.locator('h1'); // After login success
+   9 |     }
+  10 |
+  11 |     async navigate() {
+  12 |         await this.page.goto('https://practicetestautomation.com/practice-test-login/');
+  13 |     }
+  14 |
+  15 |     async login(username, password) {
+  16 |         await this.usernameInput.fill(username);
+  17 |         await this.passwordInput.fill(password);
+> 18 |         await this.loginButton.click();
+     |                                ^ Error: locator.click: Test ended.
+  19 |     }
+  20 |
+  21 |     async isLoginSuccessful() {
+  22 |         return await this.successMsg.textContent();
+  23 |     }
+  24 | }
+  25 |
+  26 | module.exports = { LoginPage };
+  27 |
+```

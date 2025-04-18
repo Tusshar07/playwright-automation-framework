@@ -1,0 +1,130 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: @smoke Select radio button value and submit
+- Location: /Users/tusharp/Documents/PlaywrightFramework_Project/tests/radio.test.js:5:1
+
+# Error details
+
+```
+Error: page.goto: Navigation to "https://testpages.herokuapp.com/styled/basic-html-form-test.html" is interrupted by another navigation to "about:blank"
+Call log:
+  - navigating to "https://testpages.herokuapp.com/styled/basic-html-form-test.html", waiting until "load"
+
+    at RadioPage.navigate (/Users/tusharp/Documents/PlaywrightFramework_Project/pages/RadioPage.js:14:21)
+    at /Users/tusharp/Documents/PlaywrightFramework_Project/tests/radio.test.js:9:21
+```
+
+# Page snapshot
+
+```yaml
+- link "Index"
+- text: Page
+- link "About"
+- heading "Basic HTML Form Example" [level=1]
+- paragraph: Submit this simple HTML form will POST your details to be processed by another part of the application and shown on a results page.
+- table:
+  - rowgroup:
+    - row "Username:":
+      - cell "Username:":
+        - text: "Username:"
+        - textbox
+    - row "Password:":
+      - cell "Password:":
+        - text: "Password:"
+        - textbox
+    - 'row "TextArea Comment: Comments..."':
+      - 'cell "TextArea Comment: Comments..."':
+        - text: "TextArea Comment:"
+        - textbox: Comments...
+    - row "Filename:":
+      - cell "Filename:":
+        - text: "Filename:"
+        - textbox
+    - 'row "Checkbox Items: Checkbox 1 Checkbox 2 Checkbox 3"':
+      - 'cell "Checkbox Items: Checkbox 1 Checkbox 2 Checkbox 3"':
+        - text: "Checkbox Items:"
+        - checkbox
+        - text: Checkbox 1
+        - checkbox
+        - text: Checkbox 2
+        - checkbox [checked]
+        - text: Checkbox 3
+    - 'row "Radio Items: radio 1 radio 2 radio 3"':
+      - 'cell "Radio Items: radio 1 radio 2 radio 3"':
+        - text: "Radio Items:"
+        - radio
+        - text: radio 1
+        - radio [checked]
+        - text: radio 2
+        - radio
+        - text: radio 3
+    - row "Multiple Select Values Selection Item 4":
+      - cell "Multiple Select Values Selection Item 4":
+        - text: Multiple Select Values
+        - listbox:
+          - option "Selection Item 1"
+          - option "Selection Item 2"
+          - option "Selection Item 3"
+          - option "Selection Item 4" [selected]
+    - 'row "Dropdown: Drop Down Item 3"':
+      - 'cell "Dropdown: Drop Down Item 3"':
+        - text: "Dropdown:"
+        - combobox:
+          - option "Drop Down Item 1"
+          - option "Drop Down Item 2"
+          - option "Drop Down Item 3" [selected]
+          - option "Drop Down Item 4"
+          - option "Drop Down Item 5"
+          - option "Drop Down Item 6"
+    - row "cancel submit":
+      - cell "cancel submit":
+        - button "cancel"
+        - button "submit"
+- paragraph:
+  - link "EvilTester.com"
+  - text: ","
+  - link "Compendium Developments"
+```
+
+# Test source
+
+```ts
+   1 | const { selectRadioByValue, doClick } = require('../utils/commonActions');
+   2 | const { loadEnv } = require('../utils/envLoader');
+   3 | const env = loadEnv(process.env.ENV);
+   4 |
+   5 | class RadioPage {
+   6 |   constructor(page) {
+   7 |     this.page = page;
+   8 |     this.radioGroup = page.locator('input[type="radio"][name="radioval"]');
+   9 |     this.submitButton = page.locator('input[type="submit"]');
+  10 |     this.resultText = page.locator('body');
+  11 |   }
+  12 |
+  13 |   async navigate() {
+> 14 |     await this.page.goto('https://testpages.herokuapp.com/styled/basic-html-form-test.html');
+     |                     ^ Error: page.goto: Navigation to "https://testpages.herokuapp.com/styled/basic-html-form-test.html" is interrupted by another navigation to "about:blank"
+  15 |   }
+  16 |
+  17 |   async selectRadio(value) {
+  18 |     await selectRadioByValue(this.radioGroup, value);
+  19 |   }
+  20 |
+  21 |   async submitForm() {
+  22 |     await doClick(this.submitButton);
+  23 |   }
+  24 |
+  25 |   async getResult() {
+  26 |     return await this.resultText.textContent();
+  27 |   }
+  28 | }
+  29 |
+  30 | module.exports = { RadioPage };
+  31 |
+```

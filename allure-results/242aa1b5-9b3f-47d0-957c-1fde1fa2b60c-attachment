@@ -1,0 +1,173 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: Select dropdowns using Excel data
+- Location: /Users/tusharp/Documents/PlaywrightFramework_Project/tests/dropdown.test.js:27:1
+
+# Error details
+
+```
+Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 2
+Received: "2"
+    at /Users/tusharp/Documents/PlaywrightFramework_Project/tests/dropdown.test.js:38:31
+```
+
+# Page snapshot
+
+```yaml
+- navigation "main navigation":
+  - link "letcode":
+    - img "letcode"
+  - link "Work-Space"
+  - text: Products Grooming
+  - link "Courses"
+  - link "Contact"
+  - button ""
+- heading "Dropdown" [level=1]
+- text: Select the apple using visible text
+- combobox:
+  - option "Select Fruit"
+  - option "Apple"
+  - option "Mango"
+  - option "Orange" [selected]
+  - option "Banana"
+  - option "Pine Apple"
+- paragraph: You have selected Orange
+- text: Select your super hero's
+- listbox:
+  - option "Ant-Man"
+  - option "Aquaman"
+  - option "The Avengers"
+  - option "Batman" [selected]
+  - option "Batwoman"
+  - option "Black Panther"
+  - option "Captain America"
+  - option "Captain Marvel"
+  - option "Daredevil"
+  - option "Doc Savage"
+  - option "Doctor Strange"
+  - option "Elektra"
+  - option "Fantastic Four"
+  - option "Ghost Rider"
+  - option "Green Lantern"
+  - option "Guardians of the Galaxy"
+  - option "Hellboy"
+  - option "Incredible Hulk"
+  - option "Iron Man"
+  - option "Marvelman"
+  - option "Robin"
+  - option "The Shadow"
+  - option "Spider-Man"
+  - option "Supergirl"
+  - option "Superman"
+  - option "Thor"
+  - option "Wolverine"
+  - option "Wonder Woman"
+  - option "e=\"xm\"X-Men"
+- paragraph: You have selected Batman
+- text: Select the last programming language and print all the options
+- combobox:
+  - option "JavaScript" [selected]
+  - option "Java"
+  - option "Python"
+  - option "Swift"
+  - option "C#"
+- text: Select India using value & print the selected value
+- combobox:
+  - option "Argentina" [selected]
+  - option "Bolivia"
+  - option "Brazil"
+  - option "Chile"
+  - option "Colombia"
+  - option "Ecuador"
+  - option "India"
+  - option "Paraguay"
+  - option "Peru"
+  - option "Suriname"
+  - option "Uruguay"
+  - option "Venezuela"
+- paragraph: Insight
+- text:  On completion of this exercise, you can learn the following concepts.
+- list:
+  - listitem: selectByVisibleText()
+  - listitem: isMultiple()
+  - listitem: How to select mutiple values
+  - listitem: selectByIndex()
+  - listitem: getOptions()
+  - listitem: selectByValue()
+  - listitem: getFirstSelectedOption()
+- link "Watch tutorial"
+- insertion
+- insertion
+- insertion
+- contentinfo:
+  - paragraph: LetCode by Koushik Chatterjee
+  - paragraph: Empowering Test Automation Engineers through learning
+  - paragraph:
+    - text: © 2025 LetCode | Created by
+    - link "Koushik Chatterjee"
+    - text: "&"
+    - link "Bollineni Lakshmi Yaswanth"
+```
+
+# Test source
+
+```ts
+   1 | const { test, expect } = require('@playwright/test')
+   2 | const { DropdownPage } = require('../pages/DropdownPage')
+   3 | const { readExcelData } = require('../utils/excelUtil')
+   4 | const { handleTestFailure } = require('../utils/playwright-reporting')
+   5 |
+   6 | test('Select values from dropdowns', async ({ page }, testInfo) => {
+   7 |     const dropdownPage = new DropdownPage(page);
+   8 |
+   9 |     try {
+  10 |         await dropdownPage.navigate()
+  11 |
+  12 |         await dropdownPage.selectFruitByValue('1'); // Select Apple (value="1")
+  13 |         await dropdownPage.selectHeroByLabel('Iron Man'); // Select Iron Man by visible text
+  14 |
+  15 |         const selectedFruit = await dropdownPage.fruitDropdown.inputValue()
+  16 |         expect(selectedFruit).toBe('1')
+  17 |
+  18 |         const selectedHeroes = await dropdownPage.superheroDropdown.evaluate(el => Array.from(el.selectedOptions).map(opt => opt.label))
+  19 |         expect(selectedHeroes).toContain('Iron Man')
+  20 |
+  21 |     } catch (err) {
+  22 |         await handleTestFailure({ page, testInfo })
+  23 |         throw err
+  24 |     }
+  25 | });
+  26 |
+  27 | test('Select dropdowns using Excel data', async ({ page }, testInfo) => {
+  28 |     const dropdownPage = new DropdownPage(page);
+  29 |     const data = readExcelData('./testData/dropdownData.xlsx', 'Sheet1')[0]
+  30 |
+  31 |     try {
+  32 |         await dropdownPage.navigate()
+  33 |
+  34 |         await dropdownPage.selectFruitByValue(data.fruitValue)
+  35 |         await dropdownPage.selectHeroByLabel(data.heroLabel)
+  36 |
+  37 |         const selectedFruit = await dropdownPage.fruitDropdown.inputValue()
+> 38 |         expect(selectedFruit).toBe(data.fruitValue);
+     |                               ^ Error: expect(received).toBe(expected) // Object.is equality
+  39 |
+  40 |         const selectedHeroes = await dropdownPage.superheroDropdown.evaluate(el =>
+  41 |             Array.from(el.selectedOptions).map(opt => opt.label)
+  42 |         );
+  43 |         expect(selectedHeroes).toContain(data.heroLabel)
+  44 |
+  45 |     } catch (err) {
+  46 |         await handleTestFailure({ page, testInfo })
+  47 |         throw err;
+  48 |     }
+  49 | });
+```

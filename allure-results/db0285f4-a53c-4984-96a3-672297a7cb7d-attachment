@@ -1,0 +1,176 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: Sort table by column in ascending order
+- Location: /Users/tusharp/Documents/PlaywrightFramework_Project/tests/sortTable.test.js:5:1
+
+# Error details
+
+```
+Error: expect(received).toEqual(expected) // deep equality
+
+- Expected  - 3
++ Received  + 3
+
+  Array [
+    "Bach",
+-   "Bach",
+    "Conway",
+-   "Conway",
+-   "Doe",
+    "Doe",
+    "Smith",
+    "Smith",
++   "Bach",
++   "Doe",
++   "Conway",
+  ]
+    at /Users/tusharp/Documents/PlaywrightFramework_Project/tests/sortTable.test.js:14:16
+```
+
+# Page snapshot
+
+```yaml
+- link "Fork me on GitHub":
+  - img "Fork me on GitHub"
+- heading "Data Tables" [level=3]
+- paragraph: Often times when you see a table it contains data which is sortable -- sometimes with actions that can be taken within each row (e.g. edit, delete). And it can be challenging to automate interaction with sets of data in a table depending on how it is constructed.
+- heading "Example 1" [level=4]
+- paragraph: No Class or ID attributes to signify groupings of rows and columns
+- table:
+  - rowgroup:
+    - row "Last Name First Name Email Due Web Site Action":
+      - cell "Last Name"
+      - cell "First Name"
+      - cell "Email"
+      - cell "Due"
+      - cell "Web Site"
+      - cell "Action"
+  - rowgroup:
+    - row "Bach Frank fbach@yahoo.com $51.00 http://www.frank.com edit delete":
+      - cell "Bach"
+      - cell "Frank"
+      - cell "fbach@yahoo.com"
+      - cell "$51.00"
+      - cell "http://www.frank.com"
+      - cell "edit delete":
+        - link "edit"
+        - link "delete"
+    - row "Conway Tim tconway@earthlink.net $50.00 http://www.timconway.com edit delete":
+      - cell "Conway"
+      - cell "Tim"
+      - cell "tconway@earthlink.net"
+      - cell "$50.00"
+      - cell "http://www.timconway.com"
+      - cell "edit delete":
+        - link "edit"
+        - link "delete"
+    - row "Doe Jason jdoe@hotmail.com $100.00 http://www.jdoe.com edit delete":
+      - cell "Doe"
+      - cell "Jason"
+      - cell "jdoe@hotmail.com"
+      - cell "$100.00"
+      - cell "http://www.jdoe.com"
+      - cell "edit delete":
+        - link "edit"
+        - link "delete"
+    - row "Smith John jsmith@gmail.com $50.00 http://www.jsmith.com edit delete":
+      - cell "Smith"
+      - cell "John"
+      - cell "jsmith@gmail.com"
+      - cell "$50.00"
+      - cell "http://www.jsmith.com"
+      - cell "edit delete":
+        - link "edit"
+        - link "delete"
+- heading "Example 2" [level=4]
+- paragraph: Class and ID attributes to signify groupings of rows and columns
+- table:
+  - rowgroup:
+    - row "Last Name First Name Email Due Web Site Action":
+      - cell "Last Name"
+      - cell "First Name"
+      - cell "Email"
+      - cell "Due"
+      - cell "Web Site"
+      - cell "Action"
+  - rowgroup:
+    - row "Smith John jsmith@gmail.com $50.00 http://www.jsmith.com edit delete":
+      - cell "Smith"
+      - cell "John"
+      - cell "jsmith@gmail.com"
+      - cell "$50.00"
+      - cell "http://www.jsmith.com"
+      - cell "edit delete":
+        - link "edit"
+        - link "delete"
+    - row "Bach Frank fbach@yahoo.com $51.00 http://www.frank.com edit delete":
+      - cell "Bach"
+      - cell "Frank"
+      - cell "fbach@yahoo.com"
+      - cell "$51.00"
+      - cell "http://www.frank.com"
+      - cell "edit delete":
+        - link "edit"
+        - link "delete"
+    - row "Doe Jason jdoe@hotmail.com $100.00 http://www.jdoe.com edit delete":
+      - cell "Doe"
+      - cell "Jason"
+      - cell "jdoe@hotmail.com"
+      - cell "$100.00"
+      - cell "http://www.jdoe.com"
+      - cell "edit delete":
+        - link "edit"
+        - link "delete"
+    - row "Conway Tim tconway@earthlink.net $50.00 http://www.timconway.com edit delete":
+      - cell "Conway"
+      - cell "Tim"
+      - cell "tconway@earthlink.net"
+      - cell "$50.00"
+      - cell "http://www.timconway.com"
+      - cell "edit delete":
+        - link "edit"
+        - link "delete"
+- separator
+- text: Powered by
+- link "Elemental Selenium"
+```
+
+# Test source
+
+```ts
+   1 | // tests/sortTable.test.js
+   2 | const { test, expect } = require('@playwright/test');
+   3 | const { SortableTablePage } = require('../pages/SortableTablePage');
+   4 |
+   5 | test('Sort table by column in ascending order', async ({ page }) => {
+   6 |   const sortableTablePage = new SortableTablePage(page);
+   7 |   await sortableTablePage.navigate();
+   8 |
+   9 |   await sortableTablePage.sortByColumn(true);
+  10 |
+  11 |   const data = await sortableTablePage.getColumnData();
+  12 |   const sorted = [...data].sort();
+  13 |
+> 14 |   expect(data).toEqual(sorted);
+     |                ^ Error: expect(received).toEqual(expected) // deep equality
+  15 | });
+  16 |
+  17 | test('Sort table by column in descending order', async ({ page }) => {
+  18 |   const sortableTablePage = new SortableTablePage(page);
+  19 |   await sortableTablePage.navigate();
+  20 |
+  21 |   await sortableTablePage.sortByColumn(false);
+  22 |
+  23 |   const data = await sortableTablePage.getColumnData();
+  24 |   const sorted = [...data].sort().reverse();
+  25 |
+  26 |   expect(data).toEqual(sorted);
+  27 | });
+  28 |
+```

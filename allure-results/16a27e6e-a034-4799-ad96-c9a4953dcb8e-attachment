@@ -1,0 +1,121 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: Login using Excel data
+- Location: /Users/tusharp/Documents/PlaywrightFramework_Project/tests/login.test.js:6:1
+
+# Error details
+
+```
+Error: locator.click: Test timeout of 30000ms exceeded.
+Call log:
+  - waiting for locator('button[type="submit"]')
+
+    at LoginPage.login (/Users/tusharp/Documents/PlaywrightFramework_Project/pages/LoginPage.js:18:32)
+    at /Users/tusharp/Documents/PlaywrightFramework_Project/tests/login.test.js:11:5
+```
+
+# Page snapshot
+
+```yaml
+- link "Press \"Enter\" to skip to content"
+- banner:
+  - navigation
+  - link "Practice Test Automation":
+    - img "Practice Test Automation"
+  - navigation:
+    - navigation:
+      - list:
+        - listitem:
+          - link "Home"
+        - listitem:
+          - link "Practice"
+        - listitem:
+          - link "Courses"
+        - listitem:
+          - link "Blog"
+        - listitem:
+          - link "Contact"
+- main:
+  - heading "Test login" [level=2]
+  - list:
+    - listitem: This is a simple Login page. Students can use this page to practice writing simple positive and negative LogIn tests. Login functionality is something that most of the test automation engineers need to automate.
+    - listitem: "Use next credentials to execute Login: Username: student Password: Password123"
+  - text: Username
+  - textbox "Username": student
+  - text: Password
+  - textbox "Password": Password123
+  - button "Submit"
+  - text: Your username is invalid!
+  - separator
+  - 'heading "Test case 1: Positive LogIn test" [level=5]'
+  - list:
+    - listitem: Open page
+    - listitem: Type username student into Username field
+    - listitem: Type password Password123 into Password field
+    - listitem: Push Submit button
+    - listitem: Verify new page URL contains practicetestautomation.com/logged-in-successfully/
+    - listitem: Verify new page contains expected text ('Congratulations' or 'successfully logged in')
+    - listitem: Verify button Log out is displayed on the new page
+  - separator
+  - 'heading "Test case 2: Negative username test" [level=5]'
+  - list:
+    - listitem: Open page
+    - listitem: Type username incorrectUser into Username field
+    - listitem: Type password Password123 into Password field
+    - listitem: Push Submit button
+    - listitem: Verify error message is displayed
+    - listitem: Verify error message text is Your username is invalid!
+  - separator
+  - 'heading "Test case 3: Negative password test" [level=5]'
+  - list:
+    - listitem: Open page
+    - listitem: Type username student into Username field
+    - listitem: Type password incorrectPassword into Password field
+    - listitem: Push Submit button
+    - listitem: Verify error message is displayed
+    - listitem: Verify error message text is Your password is invalid!
+- contentinfo:
+  - text: © Copyright 2020
+  - link "Practice Test Automation."
+  - text: All rights reserved |
+  - link "Privacy Policy"
+```
+
+# Test source
+
+```ts
+   1 |
+   2 | class LoginPage {
+   3 |     constructor(page) {
+   4 |         this.page = page;
+   5 |         this.usernameInput = page.locator('#username');
+   6 |         this.passwordInput = page.locator('#password');
+   7 |         this.loginButton = page.locator('button[type="submit"]');
+   8 |         this.successMsg = page.locator('h1'); // After login success
+   9 |     }
+  10 |
+  11 |     async navigate() {
+  12 |         await this.page.goto('https://practicetestautomation.com/practice-test-login/');
+  13 |     }
+  14 |
+  15 |     async login(username, password) {
+  16 |         await this.usernameInput.fill(username);
+  17 |         await this.passwordInput.fill(password);
+> 18 |         await this.loginButton.click();
+     |                                ^ Error: locator.click: Test timeout of 30000ms exceeded.
+  19 |     }
+  20 |
+  21 |     async isLoginSuccessful() {
+  22 |         return await this.successMsg.textContent();
+  23 |     }
+  24 | }
+  25 |
+  26 | module.exports = { LoginPage };
+  27 |
+```

@@ -1,0 +1,91 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: @smoke Select radio button value and submit
+- Location: /Users/tusharp/Documents/PlaywrightFramework_Project/tests/radio.test.js:5:1
+
+# Error details
+
+```
+Error: locator.check: Target page, context or browser has been closed
+Call log:
+  - waiting for locator('input[type="radio"][name="radioval"]').locator('input[value="rd2"]')
+
+    at selectRadioByValue (/Users/tusharp/Documents/PlaywrightFramework_Project/utils/commonActions.js:34:52)
+    at RadioPage.selectRadio (/Users/tusharp/Documents/PlaywrightFramework_Project/pages/RadioPage.js:18:11)
+    at /Users/tusharp/Documents/PlaywrightFramework_Project/tests/radio.test.js:10:21
+```
+
+# Test source
+
+```ts
+   1 | async function doClick(element) {
+   2 |   await element.scrollIntoViewIfNeeded();
+   3 |   await element.waitFor({ state: 'attached' });
+   4 |   await element.click();
+   5 | }
+   6 |
+   7 | async function fillInput(element, text) {
+   8 |   await element.scrollIntoViewIfNeeded();
+   9 |   await element.waitFor({ state: 'visible' });
+  10 |   await element.fill(text);
+  11 | }
+  12 |
+  13 | async function selectDropdownByValue(element, value) {
+  14 |   await element.selectOption({ value: String(value) }); // Convert to string
+  15 | }
+  16 |
+  17 | async function selectDropdownByLabel(element, label) {
+  18 |   await element.selectOption({ label: String(label) }); // Just in case
+  19 | }
+  20 |
+  21 | async function checkCheckbox(element) {
+  22 |   if (!(await element.isChecked())) {
+  23 |     await element.check();
+  24 |   }
+  25 | }
+  26 |
+  27 | async function uncheckCheckbox(element) {
+  28 |   if (await element.isChecked()) {
+  29 |     await element.uncheck();
+  30 |   }
+  31 | }
+  32 |
+  33 | async function selectRadioByValue(element, value) {
+> 34 |   await element.locator(`input[value="${value}"]`).check();
+     |                                                    ^ Error: locator.check: Target page, context or browser has been closed
+  35 | }
+  36 |
+  37 | async function isVisible(element) {
+  38 |   return await element.isVisible();
+  39 | }
+  40 |
+  41 | async function isEnabled(element) {
+  42 |   return await element.isEnabled();
+  43 | }
+  44 |
+  45 | async function uploadFile(element, filePath) {
+  46 |   await element.setInputFiles(filePath);
+  47 | }
+  48 |
+  49 | async function sortTable(columnLocator, ascending = true) {
+  50 |   await columnLocator.click();
+  51 |   if (!ascending) {
+  52 |     await columnLocator.click(); // click again for descending
+  53 |   }
+  54 | }
+  55 |
+  56 | module.exports = {
+  57 |   doClick,
+  58 |   fillInput,
+  59 |   selectDropdownByValue,
+  60 |   selectDropdownByLabel,
+  61 |   selectRadioByValue
+  62 | };
+  63 |
+```

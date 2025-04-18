@@ -1,0 +1,65 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: Upload a file using custom uploadFile utility
+- Location: /Users/tusharp/Documents/PlaywrightFramework_Project/tests/fileUpload.test.js:13:1
+
+# Error details
+
+```
+Error: expect(received).toBe(expected) // Object.is equality
+
+- Expected  - 1
++ Received  + 3
+
+- sample.txt
++
++     sample.txt
++   
+    at /Users/tusharp/Documents/PlaywrightFramework_Project/tests/fileUpload.test.js:20:24
+```
+
+# Page snapshot
+
+```yaml
+- link "Fork me on GitHub":
+  - img "Fork me on GitHub"
+- heading "File Uploaded!" [level=3]
+- text: sample.txt
+- separator
+- text: Powered by
+- link "Elemental Selenium"
+```
+
+# Test source
+
+```ts
+   1 | const { test, expect } = require('@playwright/test')
+   2 | const fs = require('fs')
+   3 | const path = require('path')
+   4 | const { FileUploadPage } = require('../pages/FileUploadPage')
+   5 |
+   6 | // Ensure sample test file exists in testData folder
+   7 | const testFileName = 'sample.txt'
+   8 | const testFilePath = path.resolve(__dirname, `../testData/${testFileName}`)
+   9 | if (!fs.existsSync(testFilePath)) {
+  10 |   fs.writeFileSync(testFilePath, 'This is a test file.');
+  11 | }
+  12 |
+  13 | test('Upload a file using custom uploadFile utility', async ({ page }) => {
+  14 |   const uploadPage = new FileUploadPage(page)
+  15 |
+  16 |   await uploadPage.navigate()
+  17 |   await uploadPage.uploadTestFile(testFileName)
+  18 |
+  19 |   const uploadedFile = await uploadPage.getUploadedFileName()
+> 20 |   expect(uploadedFile).toBe(testFileName)
+     |                        ^ Error: expect(received).toBe(expected) // Object.is equality
+  21 | })
+  22 |
+```
